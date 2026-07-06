@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>The Canon Quest — A Literature Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --parchment:#F3E9D2;
+  --parchment-deep:#E8D9B5;
+  --ink:#211A14;
+  --navy:#1B2430;
+  --maroon:#6B1E23;
+  --maroon-deep:#4E1319;
+  --gold:#B8862B;
+  --gold-bright:#D9A63C;
+  --teal:#1F6F6B;
+  --teal-deep:#154E4B;
+  --paper-line: rgba(33,26,20,0.08);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--parchment);
+  background-image:
+    radial-gradient(circle at 15% 20%, rgba(184,134,43,0.07), transparent 40%),
+    radial-gradient(circle at 85% 80%, rgba(31,111,107,0.07), transparent 40%);
+  color:var(--ink);
+  font-family:'Crimson Pro', serif;
+  min-height:100vh;
+  display:flex;
+  align-items:flex-start;
+  justify-content:center;
+  padding:24px 14px 60px;
+}
+.app{
+  width:100%;
+  max-width:640px;
+}
+h1,h2,h3,.display{font-family:'Playfair Display', serif;}
+.ui-font{font-family:'Inter', sans-serif;}
+
+/* ---------- decorative frame ---------- */
+.manuscript{
+  position:relative;
+  background:var(--parchment-deep);
+  border-radius:6px;
+  box-shadow:0 1px 0 rgba(255,255,255,0.4) inset, 0 20px 40px -20px rgba(33,26,20,0.35), 0 2px 6px rgba(33,26,20,0.15);
+  padding:34px 26px 28px;
+  overflow:hidden;
+}
+.manuscript::before,
+.manuscript::after{
+  content:"";
+  position:absolute;
+  width:64px; height:64px;
+  opacity:0.6;
+  background-repeat:no-repeat;
+  background-size:contain;
+  pointer-events:none;
+}
+.manuscript::before{
+  top:8px; left:8px;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M10 50 C10 20 40 20 40 50 C40 80 70 80 70 50 C70 20 40 20 40 50 C40 80 10 80 10 50 Z' fill='none' stroke='%236B1E23' stroke-width='4'/></svg>");
+}
+.manuscript::after{
+  bottom:8px; right:8px;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 8 C75 8 80 30 60 38 C40 46 40 60 60 66 C80 72 78 92 50 92 C22 92 24 72 40 66' fill='none' stroke='%231F6F6B' stroke-width='4' stroke-linecap='round'/></svg>");
+}
+.manuscript-inner{
+  border:1px solid var(--paper-line);
+  border-radius:3px;
+  padding:22px 18px;
+  position:relative;
+  z-index:1;
+}
+
+/* ---------- header ---------- */
+.masthead{ text-align:center; margin-bottom:6px;}
+.masthead .eyebrow{
+  font-family:'Inter',sans-serif;
+  letter-spacing:0.22em;
+  text-transform:uppercase;
+  font-size:11px;
+  color:var(--maroon);
+  font-weight:600;
+}
+.masthead h1{
+  font-size:clamp(28px,7vw,40px);
+  margin:6px 0 4px;
+  color:var(--navy);
+  font-weight:800;
+}
+.masthead .sub{
+  font-size:15px;
+  font-style:italic;
+  color:#4a3f33;
+}
+.rule{
+  height:1px;
+  background:linear-gradient(to right, transparent, var(--gold), transparent);
+  margin:16px 0;
+}
+
+/* ---------- screens ---------- */
+.screen{display:none;}
+.screen.active{display:block; animation:fadein .35s ease;}
+@keyframes fadein{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+/* ---------- category grid ---------- */
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-top:14px;
+}
+.cat-card{
+  font-family:'Inter',sans-serif;
+  text-align:left;
+  border:1px solid var(--paper-line);
+  background:rgba(255,255,255,0.35);
+  border-radius:8px;
+  padding:12px 12px;
+  cursor:pointer;
+  transition:transform .15s ease, box-shadow .15s ease, background .15s ease;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+.cat-card:active{transform:scale(0.97);}
+.cat-card:hover{background:rgba(255,255,255,0.6); box-shadow:0 6px 14px -8px rgba(33,26,20,0.4);}
+.cat-card .tag{
+  font-size:10px;
+  letter-spacing:0.14em;
+  text-transform:uppercase;
+  font-weight:700;
+}
+.cat-card.british .tag{color:var(--maroon);}
+.cat-card.indian .tag{color:var(--teal);}
+.cat-card .name{
+  font-family:'Playfair Display',serif;
+  font-weight:700;
+  font-size:16px;
+  color:var(--navy);
+}
+.cat-card .count{font-size:11px; color:#6b5f4f;}
+
+.full-canon-btn{
+  margin-top:12px;
+  width:100%;
+  padding:14px 16px;
+  border:none;
+  border-radius:8px;
+  background:linear-gradient(135deg, var(--maroon), var(--maroon-deep));
+  color:var(--parchment);
+  font-family:'Inter',sans-serif;
+  font-weight:700;
+  font-size:15px;
+  letter-spacing:0.02em;
+  cursor:pointer;
+  box-shadow:0 8px 18px -8px rgba(107,30,35,0.6);
+}
+.full-canon-btn:active{transform:scale(0.98);}
+
+/* ---------- game screen ---------- */
+.hud{
+  display:flex; align-items:center; justify-content:space-between;
+  font-family:'Inter',sans-serif;
+  font-size:13px;
+  margin-bottom:10px;
+  color:#4a3f33;
+}
+.hud .chapter-label{font-weight:600; color:var(--maroon);}
+.progress-track{
+  height:6px; border-radius:3px; background:rgba(33,26,20,0.1);
+  overflow:hidden; margin-bottom:18px;
+}
+.progress-fill{
+  height:100%; background:linear-gradient(to right, var(--gold), var(--teal));
+  border-radius:3px; transition:width .4s ease;
+}
+.stat-row{
+  display:flex; gap:14px; font-family:'Inter',sans-serif; font-size:12.5px; color:#4a3f33; margin-bottom:16px;
+}
+.stat-row b{color:var(--navy);}
+
+.q-tag{
+  display:inline-block;
+  font-family:'Inter',sans-serif;
+  font-size:10.5px;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  font-weight:700;
+  padding:3px 9px;
+  border-radius:20px;
+  margin-bottom:10px;
+}
+.q-tag.british{background:rgba(107,30,35,0.12); color:var(--maroon);}
+.q-tag.indian{background:rgba(31,111,107,0.12); color:var(--teal-deep);}
+
+.q-text{
+  font-size:clamp(19px,4.6vw,23px);
+  line-height:1.4;
+  color:var(--ink);
+  margin:0 0 20px;
+  font-weight:500;
+}
+
+.options{display:flex; flex-direction:column; gap:10px;}
+.opt{
+  font-family:'Crimson Pro',serif;
+  font-size:16px;
+  text-align:left;
+  padding:13px 16px;
+  border-radius:8px;
+  border:1.5px solid rgba(33,26,20,0.18);
+  background:rgba(255,255,255,0.45);
+  cursor:pointer;
+  transition:all .15s ease;
+  color:var(--ink);
+}
+.opt:active{transform:scale(0.98);}
+.opt.correct{
+  background:rgba(31,111,107,0.18);
+  border-color:var(--teal);
+  font-weight:600;
+}
+.opt.wrong{
+  background:rgba(107,30,35,0.15);
+  border-color:var(--maroon);
+}
+.opt.disabled{pointer-events:none; opacity:0.85;}
+.opt .letter{
+  font-family:'Inter',sans-serif;
+  font-weight:700;
+  color:var(--gold);
+  margin-right:8px;
+}
+
+.note-box{
+  margin-top:16px;
+  padding:12px 14px;
+  border-left:3px solid var(--gold);
+  background:rgba(184,134,43,0.08);
+  font-size:14.5px;
+  font-style:italic;
+  color:#4a3f33;
+  border-radius:0 6px 6px 0;
+  display:none;
+}
+.next-btn{
+  margin-top:18px;
+  width:100%;
+  padding:13px;
+  border:none;
+  border-radius:8px;
+  background:var(--navy);
+  color:var(--parchment);
+  font-family:'Inter',sans-serif;
+  font-weight:600;
+  font-size:15px;
+  cursor:pointer;
+  display:none;
+}
+.next-btn:active{transform:scale(0.98);}
+
+/* ---------- results ---------- */
+.result-title{
+  text-align:center;
+  font-size:13px;
+  font-family:'Inter',sans-serif;
+  letter-spacing:0.2em;
+  text-transform:uppercase;
+  color:var(--maroon);
+  font-weight:700;
+}
+.result-rank{
+  text-align:center;
+  font-size:clamp(26px,7vw,34px);
+  margin:6px 0 2px;
+  color:var(--navy);
+}
+.result-score{
+  text-align:center;
+  font-size:15px;
+  color:#4a3f33;
+  margin-bottom:18px;
+}
+.result-score b{color:var(--gold); font-size:20px;}
+.breakdown{
+  display:flex; flex-direction:column; gap:8px; margin-bottom:20px;
+}
+.breakdown-row{
+  display:flex; align-items:center; gap:10px;
+  font-family:'Inter',sans-serif; font-size:13px;
+}
+.breakdown-row .name{width:140px; flex-shrink:0; color:#4a3f33;}
+.breakdown-track{
+  flex:1; height:8px; background:rgba(33,26,20,0.08); border-radius:4px; overflow:hidden;
+}
+.breakdown-bar{height:100%; border-radius:4px;}
+.breakdown-row .frac{width:36px; text-align:right; color:var(--navy); font-weight:600;}
+
+.action-row{display:flex; gap:10px;}
+.action-row button{
+  flex:1;
+  padding:13px;
+  border-radius:8px;
+  font-family:'Inter',sans-serif;
+  font-weight:600;
+  font-size:14px;
+  cursor:pointer;
+  border:1.5px solid var(--navy);
+}
+.btn-primary{background:var(--navy); color:var(--parchment);}
+.btn-ghost{background:transparent; color:var(--navy);}
+
+/* ---------- footer ---------- */
+footer{
+  text-align:center;
+  margin-top:18px;
+  font-family:'Inter',sans-serif;
+  font-size:11.5px;
+  color:#6b5f4f;
+  letter-spacing:0.03em;
+}
+
+@media (max-width:420px){
+  .grid{grid-template-columns:1fr;}
+  .manuscript{padding:26px 16px 22px;}
+  .manuscript-inner{padding:18px 12px;}
+}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation:none !important; transition:none !important;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="masthead">
+    <div class="eyebrow">A Game for Students of English Literature</div>
+    <h1>The Canon Quest</h1>
+    <div class="sub">British &amp; Indian Writing in English — Poetry · Novel · Drama · Short Story</div>
+  </div>
+
+  <div class="manuscript">
+    <div class="manuscript-inner">
+
+      <!-- SCREEN 1: HOME -->
+      <div class="screen active" id="screen-home">
+        <p style="margin-top:0; font-size:15px; color:#4a3f33;">Choose a shelf to explore, or attempt the <b>Full Canon</b> — a mixed reading drawn from every shelf in the library.</p>
+        <div class="grid" id="cat-grid"></div>
+        <button class="full-canon-btn" id="btn-full-canon">📖 Attempt the Full Canon (15 questions)</button>
+      </div>
+
+      <!-- SCREEN 2: GAME -->
+      <div class="screen" id="screen-game">
+        <div class="hud">
+          <span class="chapter-label" id="hud-chapter">Chapter</span>
+          <span id="hud-progress">Q1 / 5</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+        <div class="stat-row">
+          <span>Score: <b id="hud-score">0</b></span>
+          <span>Streak: <b id="hud-streak">0</b> 🔥</span>
+        </div>
+
+        <span class="q-tag" id="q-tag">British · Poetry</span>
+        <p class="q-text" id="q-text">Question text goes here</p>
+        <div class="options" id="options"></div>
+        <div class="note-box" id="note-box"></div>
+        <button class="next-btn" id="btn-next">Turn the Page →</button>
+      </div>
+
+      <!-- SCREEN 3: RESULTS -->
+      <div class="screen" id="screen-results">
+        <div class="result-title">Your Reading Concludes</div>
+        <div class="result-rank display" id="result-rank">The Wordsmith</div>
+        <div class="result-score">Final score: <b id="result-score-num">0</b> / <span id="result-score-total">0</span></div>
+        <div class="breakdown" id="breakdown"></div>
+        <div class="action-row">
+          <button class="btn-ghost" id="btn-home">Choose Another Shelf</button>
+          <button class="btn-primary" id="btn-retry">Read Again</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <footer>Crafted for undergraduates of the English canon — read closely, guess boldly.</footer>
+</div>
+
+<script>
+/* ============ QUESTION BANK ============ */
+const BANK = {
+  "british-poetry": {label:"British Poetry", region:"british", genre:"Poetry", color:"var(--maroon)", questions:[
+    {q:"“Season of mists and mellow fruitfulness” is the opening line of which Keats ode?", opts:["Ode to a Nightingale","To Autumn","Ode on a Grecian Urn","Ode on Melancholy"], a:1, note:"“To Autumn” (1819) is often called Keats's most perfectly finished ode, written after a walk near Winchester."},
+    {q:"Wordsworth's poem beginning “I wandered lonely as a cloud” is popularly known as:", opts:["The Prelude","Tintern Abbey","Daffodils","The Solitary Reaper"], a:2, note:"Inspired by daffodils Wordsworth and his sister Dorothy saw beside Ullswater in 1802."},
+    {q:"T.S. Eliot's landmark modernist poem, published in 1922, is called:", opts:["The Love Song of J. Alfred Prufrock","The Waste Land","Four Quartets","The Hollow Men"], a:1, note:"The Waste Land draws on myth, multiple languages, and fragmented voices to depict post-WWI disillusionment."},
+    {q:"William Blake's paired collection contrasting two contrary states of the human soul is titled:", opts:["Songs of Innocence and of Experience","The Marriage of Heaven and Hell","Poetical Sketches","Jerusalem"], a:0, note:"Blake engraved and hand-coloured the plates himself, pairing poems like “The Lamb” with “The Tyger.”"},
+    {q:"“Do not go gentle into that good night” was written by which Welsh poet, addressed to his dying father?", opts:["R.S. Thomas","Dylan Thomas","Edward Thomas","Philip Larkin"], a:1, note:"A villanelle written around 1947, urging defiance in the face of death."},
+  ]},
+  "british-novel": {label:"British Novel", region:"british", genre:"Novel", color:"var(--maroon)", questions:[
+    {q:"“It is a truth universally acknowledged, that a single man in possession of a good fortune must be in want of a wife” opens which novel?", opts:["Sense and Sensibility","Emma","Pride and Prejudice","Persuasion"], a:2, note:"Jane Austen's 1813 novel of the Bennet sisters and Mr. Darcy."},
+    {q:"Which Dickens novel follows the orphan Pip and his mysterious benefactor?", opts:["Oliver Twist","David Copperfield","Great Expectations","Bleak House"], a:2, note:"Published in 1861, featuring Miss Havisham and the convict Magwitch."},
+    {q:"1984, the dystopian novel of Big Brother and Newspeak, was written by:", opts:["Aldous Huxley","George Orwell","H.G. Wells","Anthony Burgess"], a:1, note:"Published in 1949, warning against totalitarian surveillance."},
+    {q:"Wuthering Heights, set on the Yorkshire moors, was written by:", opts:["Charlotte Brontë","Emily Brontë","Anne Brontë","Elizabeth Gaskell"], a:1, note:"Emily Brontë's only novel, published in 1847 under the pseudonym Ellis Bell."},
+    {q:"The stream-of-consciousness novel To the Lighthouse, centred on the Ramsay family, was written by:", opts:["Virginia Woolf","Katherine Mansfield","Dorothy Richardson","Jean Rhys"], a:0, note:"Published in 1927, structured around a single day and a decade-long gap at a Hebridean summer house."},
+  ]},
+  "british-drama": {label:"British Drama", region:"british", genre:"Drama", color:"var(--maroon)", questions:[
+    {q:"“To be, or not to be, that is the question” is spoken by the title character of:", opts:["Macbeth","Hamlet","Othello","King Lear"], a:1, note:"Hamlet's soliloquy in Act III, weighing existence against oblivion."},
+    {q:"The Importance of Being Earnest, a comedy of mistaken identity and double lives, was written by:", opts:["George Bernard Shaw","Oscar Wilde","J.M. Barrie","Noël Coward"], a:1, note:"Subtitled “A Trivial Comedy for Serious People,” first performed in 1895."},
+    {q:"Doctor Faustus, about a scholar who trades his soul to Mephistopheles for knowledge and power, was written by:", opts:["Ben Jonson","Christopher Marlowe","Thomas Kyd","John Webster"], a:1, note:"Marlowe's tragedy, a key precursor to Shakespearean drama."},
+    {q:"In Macbeth, what do the three witches prophesy that sets the tragedy in motion?", opts:["That Macbeth's wife will die","That Macbeth will become King","That Banquo will be murdered","That Macduff will flee to England"], a:1, note:"Their prophecy of kingship, alongside the promise that Banquo's heirs will be kings, drives Macbeth's ambition."},
+    {q:"She Stoops to Conquer, a comedy of errors set at a country house mistaken for an inn, was written by:", opts:["Oliver Goldsmith","Richard Sheridan","William Congreve","John Gay"], a:0, note:"First staged in 1773, poking fun at class confusion and courtship."},
+  ]},
+  "british-story": {label:"British Short Story", region:"british", genre:"Short Story", color:"var(--maroon)", questions:[
+    {q:"“The Open Window,” a comic tale ending in a fabricated ghost story, was written by:", opts:["Saki (H.H. Munro)","W. Somerset Maugham","Arthur Conan Doyle","P.G. Wodehouse"], a:0, note:"Saki's stories are known for their dry wit and sudden, often macabre, twists."},
+    {q:"The Jungle Book, whose stories feature Mowgli, Baloo, and Shere Khan in an Indian jungle setting, was written by which British author?", opts:["E.M. Forster","Rudyard Kipling","W. Somerset Maugham","H.G. Wells"], a:1, note:"Kipling was born in Bombay; his fiction repeatedly returns to colonial India."},
+    {q:"The detective Sherlock Holmes, of 221B Baker Street, was created by:", opts:["Agatha Christie","Arthur Conan Doyle","Wilkie Collins","G.K. Chesterton"], a:1, note:"Holmes first appeared in A Study in Scarlet (1887)."},
+    {q:"“The Signalman,” a ghost story involving a haunted railway cutting, was written by:", opts:["Charles Dickens","Wilkie Collins","M.R. James","Elizabeth Gaskell"], a:0, note:"Dickens wrote it in 1866, a year after surviving a real rail crash himself."},
+    {q:"“The Monkey's Paw,” in which three wishes bring only grief, was written by:", opts:["W.W. Jacobs","Saki","Rudyard Kipling","Arthur Machen"], a:0, note:"Published in 1902, a classic of the ‘be careful what you wish for’ tradition."},
+  ]},
+  "indian-poetry": {label:"Indian Poetry", region:"indian", genre:"Poetry", color:"var(--teal)", questions:[
+    {q:"Gitanjali (Song Offerings), which won the Nobel Prize in Literature in 1913, was written by:", opts:["Sarojini Naidu","Rabindranath Tagore","Sri Aurobindo","Toru Dutt"], a:1, note:"Tagore himself translated the Bengali poems into the English Gitanjali."},
+    {q:"“Night of the Scorpion,” a poem recalling a mother's scorpion sting and the villagers' rituals, was written by:", opts:["Nissim Ezekiel","A.K. Ramanujan","Kamala Das","Jayanta Mahapatra"], a:0, note:"Ezekiel is often called a founding figure of modern Indian English poetry."},
+    {q:"Kamala Das, known for frank, confessional poetry in English, titled her autobiography:", opts:["My Story","A Life","Broken Wings","The Descendants"], a:0, note:"Published in 1976, it was candid about her personal life and drew controversy."},
+    {q:"A.K. Ramanujan, besides writing English poetry, was celebrated for translating classical poetry from which language?", opts:["Sanskrit","Tamil","Bengali","Telugu"], a:1, note:"His translations of Sangam-era Tamil poetry appear in The Interior Landscape."},
+    {q:"Toru Dutt, a 19th-century pioneer of Indian English poetry, is known for the collection:", opts:["Ancient Ballads and Legends of Hindustan","The Golden Threshold","In a Vision","The Bird of Time"], a:0, note:"Published posthumously in 1882; Dutt died at just 21."},
+  ]},
+  "indian-novel": {label:"Indian Novel", region:"indian", genre:"Novel", color:"var(--teal)", questions:[
+    {q:"The God of Small Things, set in Kerala and centred on twins Rahel and Estha, was written by:", opts:["Anita Desai","Arundhati Roy","Kiran Desai","Jhumpa Lahiri"], a:1, note:"Roy's 1997 debut won the Booker Prize."},
+    {q:"Midnight's Children, about children born at the stroke of India's independence, was written by:", opts:["Amitav Ghosh","Salman Rushdie","Vikram Chandra","Rohinton Mistry"], a:1, note:"Its protagonist Saleem Sinai is telepathically linked to the other ‘midnight's children.’"},
+    {q:"Untouchable, a novel following a single day in the life of a sweeper named Bakha, was written by:", opts:["Mulk Raj Anand","R.K. Narayan","Raja Rao","Bhabani Bhattacharya"], a:0, note:"Published in 1935 with a preface by E.M. Forster, it was among the first major Indian English novels of social protest."},
+    {q:"The fictional South Indian town of Malgudi, setting for many novels and stories, was created by:", opts:["Raja Rao","R.K. Narayan","Mulk Raj Anand","Vikram Seth"], a:1, note:"Malgudi appears in novels such as Swami and Friends and The Guide."},
+    {q:"A Suitable Boy, one of the longest novels ever published in English, tracing a mother's search for a husband for her daughter, was written by:", opts:["Vikram Seth","Amitav Ghosh","Rohinton Mistry","Upamanyu Chatterjee"], a:0, note:"Published in 1993, set in newly independent India."},
+  ]},
+  "indian-drama": {label:"Indian Drama", region:"indian", genre:"Drama", color:"var(--teal)", questions:[
+    {q:"Tughlaq, a historical play about the idealistic but ill-fated Sultan Muhammad bin Tughlaq, was written by:", opts:["Girish Karnad","Mahesh Dattani","Vijay Tendulkar","Badal Sircar"], a:0, note:"Originally written in Kannada in 1964 and later translated into English by Karnad himself."},
+    {q:"Final Solutions, a play confronting communal prejudice through a family drama, was written by:", opts:["Girish Karnad","Mahesh Dattani","Manjula Padmanabhan","Asif Currimbhoy"], a:1, note:"Dattani was the first Indian playwright writing in English to win the Sahitya Akademi Award."},
+    {q:"Hayavadana, a play involving a horse-headed man and a folk-tale of exchanged heads, was written by:", opts:["Girish Karnad","Habib Tanvir","Utpal Dutt","Mahesh Dattani"], a:0, note:"Karnad drew on a story from Thomas Mann, itself rooted in Indian folklore."},
+    {q:"Harvest, a dystopian play about the global trade in human organs, was written by:", opts:["Manjula Padmanabhan","Mahesh Dattani","Girish Karnad","Poile Sengupta"], a:0, note:"Padmanabhan's 1997 play won the first Onassis Prize for Theatre."},
+    {q:"Which Indian English playwright's works often explore gender, sexuality, and family secrets within urban middle-class households?", opts:["Mahesh Dattani","Girish Karnad","Badal Sircar","Vijay Tendulkar"], a:0, note:"Plays such as Dance Like a Man and On a Muggy Night in Mumbai exemplify this focus."},
+  ]},
+  "indian-story": {label:"Indian Short Story", region:"indian", genre:"Short Story", color:"var(--teal)", questions:[
+    {q:"“An Astrologer's Day,” in which a fortune-teller's past catches up with him, was written by:", opts:["R.K. Narayan","Mulk Raj Anand","Ruskin Bond","Khushwant Singh"], a:0, note:"A classic Narayan story built on irony and coincidence, set in Malgudi's marketplace."},
+    {q:"The Blue Umbrella, a novella about a girl and a prized umbrella in the Himalayan foothills, was written by:", opts:["Ruskin Bond","R.K. Narayan","Vikram Seth","Anita Desai"], a:0, note:"Bond, born in India to British parents, is known for stories set in the Himalayan hill towns."},
+    {q:"Interpreter of Maladies, a Pulitzer Prize-winning short story collection about Indian and Indian-American lives, was written by:", opts:["Jhumpa Lahiri","Kiran Desai","Anita Desai","Bharati Mukherjee"], a:0, note:"Lahiri won the Pulitzer Prize for Fiction in 2000 for this debut collection."},
+    {q:"In Tagore's story “Kabuliwala,” the friendship at the story's centre is between a young girl and:", opts:["A travelling storyteller","An Afghan dry-fruit seller","A retired schoolteacher","A palace guard"], a:1, note:"The Kabuliwala, far from his own daughter, finds comfort in the child Mini's affection."},
+    {q:"“The Shroud” (Kafan), a bitterly ironic story about a father and son who fail to bury their kin, was written in Hindi/Urdu by:", opts:["Premchand","Ismat Chughtai","Saadat Hasan Manto","Rabindranath Tagore"], a:0, note:"Widely read in English translation as part of the Indian literature canon, Premchand is often called the father of Hindi-Urdu fiction."},
+  ]},
+};
+
+const CAT_KEYS = Object.keys(BANK);
+
+/* ============ STATE ============ */
+let session = {questions:[], index:0, score:0, streak:0, bestStreak:0, byCategory:{}, chapterLabel:""};
+
+/* ============ RENDER HOME ============ */
+const catGrid = document.getElementById('cat-grid');
+CAT_KEYS.forEach(key=>{
+  const cat = BANK[key];
+  const card = document.createElement('button');
+  card.className = 'cat-card ' + cat.region;
+  card.innerHTML = `<span class="tag">${cat.region === 'british' ? 'British' : 'Indian'} · ${cat.genre}</span>
+                     <span class="name">${cat.genre}</span>
+                     <span class="count">${cat.questions.length} questions</span>`;
+  card.addEventListener('click', ()=> startGame(key));
+  catGrid.appendChild(card);
+});
+
+document.getElementById('btn-full-canon').addEventListener('click', ()=> startGame('full'));
+document.getElementById('btn-home').addEventListener('click', showHome);
+document.getElementById('btn-retry').addEventListener('click', ()=> startGame(session.lastKey));
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function startGame(key){
+  session = {questions:[], index:0, score:0, streak:0, bestStreak:0, byCategory:{}, chapterLabel:"", lastKey:key};
+  if(key === 'full'){
+    let pool = [];
+    CAT_KEYS.forEach(k=>{
+      BANK[k].questions.forEach(q=> pool.push({...q, region:BANK[k].region, genre:BANK[k].genre}));
+    });
+    session.questions = shuffle(pool).slice(0,15);
+    session.chapterLabel = "The Full Canon";
+  } else {
+    const cat = BANK[key];
+    session.questions = shuffle(cat.questions).map(q=>({...q, region:cat.region, genre:cat.genre}));
+    session.chapterLabel = cat.label;
+  }
+  showScreen('screen-game');
+  renderQuestion();
+}
+
+function showHome(){ showScreen('screen-home'); }
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function renderQuestion(){
+  const total = session.questions.length;
+  const q = session.questions[session.index];
+  document.getElementById('hud-chapter').textContent = session.chapterLabel;
+  document.getElementById('hud-progress').textContent = `Q${session.index+1} / ${total}`;
+  document.getElementById('progress-fill').style.width = `${(session.index/total)*100}%`;
+  document.getElementById('hud-score').textContent = session.score;
+  document.getElementById('hud-streak').textContent = session.streak;
+
+  const tagEl = document.getElementById('q-tag');
+  tagEl.textContent = `${q.region === 'british' ? 'British' : 'Indian'} · ${q.genre}`;
+  tagEl.className = 'q-tag ' + q.region;
+
+  document.getElementById('q-text').textContent = q.q;
+
+  const optionsWrap = document.getElementById('options');
+  optionsWrap.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.opts.forEach((opt, i)=>{
+    const btn = document.createElement('button');
+    btn.className = 'opt';
+    btn.innerHTML = `<span class="letter">${letters[i]}</span>${opt}`;
+    btn.addEventListener('click', ()=> answer(i, btn));
+    optionsWrap.appendChild(btn);
+  });
+
+  document.getElementById('note-box').style.display = 'none';
+  document.getElementById('note-box').textContent = '';
+  document.getElementById('btn-next').style.display = 'none';
+}
+
+function answer(i, btnEl){
+  const q = session.questions[session.index];
+  const optionButtons = document.querySelectorAll('#options .opt');
+  optionButtons.forEach(b=> b.classList.add('disabled'));
+
+  if(!session.byCategory[q.genre + '-' + q.region]) session.byCategory[q.genre + '-' + q.region] = {region:q.region, genre:q.genre, correct:0, total:0};
+  const bucket = session.byCategory[q.genre + '-' + q.region];
+  bucket.total++;
+
+  if(i === q.a){
+    btnEl.classList.add('correct');
+    session.score++;
+    session.streak++;
+    session.bestStreak = Math.max(session.bestStreak, session.streak);
+    bucket.correct++;
+  } else {
+    btnEl.classList.add('wrong');
+    optionButtons[q.a].classList.add('correct');
+    session.streak = 0;
+  }
+
+  const noteBox = document.getElementById('note-box');
+  noteBox.textContent = q.note;
+  noteBox.style.display = 'block';
+
+  document.getElementById('hud-score').textContent = session.score;
+  document.getElementById('hud-streak').textContent = session.streak;
+
+  const nextBtn = document.getElementById('btn-next');
+  nextBtn.style.display = 'block';
+  nextBtn.textContent = (session.index === session.questions.length - 1) ? 'See Your Results →' : 'Turn the Page →';
+  nextBtn.onclick = ()=>{
+    session.index++;
+    if(session.index >= session.questions.length){
+      showResults();
+    } else {
+      renderQuestion();
+    }
+  };
+}
+
+function rankFor(pct){
+  if(pct === 100) return "The Sage of the Canon";
+  if(pct >= 85) return "The Bard's Peer";
+  if(pct >= 70) return "The Wordsmith";
+  if(pct >= 50) return "The Diligent Reader";
+  if(pct >= 30) return "The Apprentice Annotator";
+  return "Back to the Marginalia";
+}
+
+function showResults(){
+  const total = session.questions.length;
+  const pct = Math.round((session.score/total)*100);
+  document.getElementById('result-rank').textContent = rankFor(pct);
+  document.getElementById('result-score-num').textContent = session.score;
+  document.getElementById('result-score-total').textContent = total;
+  document.getElementById('progress-fill').style.width = '100%';
+
+  const breakdown = document.getElementById('breakdown');
+  breakdown.innerHTML = '';
+  Object.values(session.byCategory).forEach(b=>{
+    const row = document.createElement('div');
+    row.className = 'breakdown-row';
+    const barPct = Math.round((b.correct/b.total)*100);
+    const color = b.region === 'british' ? 'var(--maroon)' : 'var(--teal)';
+    row.innerHTML = `<span class="name">${b.region === 'british' ? 'British' : 'Indian'} ${b.genre}</span>
+                      <span class="breakdown-track"><span class="breakdown-bar" style="width:${barPct}%; background:${color};"></span></span>
+                      <span class="frac">${b.correct}/${b.total}</span>`;
+    breakdown.appendChild(row);
+  });
+
+  showScreen('screen-results');
+}
+</script>
+</body>
+</html>
